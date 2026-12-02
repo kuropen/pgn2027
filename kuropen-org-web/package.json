@@ -32,7 +32,7 @@
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.3",
     "vite-plugin-svgr": "^5.2.0",
-    "wrangler": "^4.162.0"
+    "wrangler": "^4.169.1"
   },
   "allowScripts": {
     "esbuild": true

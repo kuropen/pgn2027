@@ -1,5 +1,5 @@
 # Penguinone 2027 Repository
-This repository is for Kuropen's website, late 2026.
+This repository is for [Kuropen's website](https://kuropen.org/), late 2026.
 
 ## Project structure
 This repository contains following projects:

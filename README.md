@@ -4,12 +4,11 @@ This repository is for [Kuropen's website](https://kuropen.org/), late 2026.
 ## Project structure
 This repository contains following projects:
 
-|Directory Name |Description |Technology|
-|---------------|------------|----------|
-|kuropen-org-web|Main Website|Astro     |
-|pgn2027-inquiry|Inquiry Form|Laravel   |
-
-NOTE: Laravel-based form is no longer in use so the code is now removed. Technology note remains.
+|Directory Name |Description |Technology        |
+|---------------|------------|------------------|
+|kuropen-org-web|Main Website|Astro             |
+|sizu-me-fetch  |Crawler Cron|Cloudflare Workers|
+|pgn2027-inquiry|Inquiry Form|Laravel           |
 
 ## License
 All rights reserved. Copyright (C) 2026 Kuropen (Hirochika Yuda).

@@ -1,0 +1,3 @@
+# Copy to .dev.vars and set your sizu.me API key for local development.
+# For production, configure via: npx wrangler secret put SIZU_ME_API_KEY
+SIZU_ME_API_KEY=your-sizu-me-api-key

@@ -5,6 +5,7 @@ on:
     branches: [ "main" ]
     paths-ignore:
       - "pgn2027-inquiry/**"
+      - "sizu-me-fetch/**"
 
 jobs:
   build:

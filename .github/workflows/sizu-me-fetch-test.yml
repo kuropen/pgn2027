@@ -1,0 +1,35 @@
+name: "sizu-me-fetch: test"
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "sizu-me-fetch/**"
+      - ".github/workflows/sizu-me-fetch-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sizu-me-fetch-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sizu-me-fetch
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sizu-me-fetch/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test

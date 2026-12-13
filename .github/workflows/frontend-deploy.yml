@@ -6,10 +6,16 @@ on:
     paths-ignore:
       - "pgn2027-inquiry/**"
       - "sizu-me-fetch/**"
+      - ".github/workflows/sizu-me-fetch-deploy.yml"
+      - ".github/workflows/frontend-test.yml"
+      - ".github/workflows/sizu-me-fetch-test.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kuropen-org-web
     steps:
     - uses: actions/checkout@v7
     - name: Use Node.js 24
@@ -17,9 +23,11 @@ jobs:
       with:
         node-version: 24
     - name: Intalling dependencies
-      run: cd ${{ github.workspace }}/kuropen-org-web && npm install
+      run: npm install
+    - name: Run tests
+      run: npm run test
     - name: Build and Deploy to Cloudflare Workers (Production)
-      run: cd ${{ github.workspace }}/kuropen-org-web && npm run deploy
+      run: npm run deploy
       env:
         CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

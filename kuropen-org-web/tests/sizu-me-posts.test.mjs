@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import {
 	MalformedSizuMePostsError,
 	SIZU_ME_POSTS_CACHE_CONTROL,
@@ -198,4 +200,102 @@ test('Workers runtime: serves recent_posts from SIZU_ME_POSTS KV namespace', asy
 	} finally {
 		await mf.dispose();
 	}
+});
+
+async function loadSizuMePostsComponent() {
+	const bundle = await build({
+		entryPoints: ['src/components/concerns/SizuMePosts.tsx'],
+		bundle: true,
+		write: false,
+		format: 'esm',
+		jsx: 'automatic',
+		plugins: [
+			{
+				name: 'resolve-react-and-svg',
+				setup(pluginBuild) {
+					pluginBuild.onResolve({ filter: /^react(\/jsx-runtime)?$/ }, (args) => ({
+						path: import.meta.resolve(args.path),
+						external: true,
+					}));
+					pluginBuild.onResolve({ filter: /\.svg\?react$/ }, (args) => ({
+						path: args.path,
+						namespace: 'svg-stub',
+					}));
+					pluginBuild.onLoad({ filter: /.*/, namespace: 'svg-stub' }, () => ({
+						contents: `
+							import { jsx } from 'react/jsx-runtime';
+							export default function SvgStub(props) {
+								return jsx('svg', { ...props, 'data-icon': 'open-in-window' });
+							}
+						`,
+						loader: 'js',
+					}));
+				},
+			},
+		],
+	});
+	const encoded = Buffer.from(bundle.outputFiles[0].text, 'utf8').toString('base64');
+	return import(`data:text/javascript;base64,${encoded}`);
+}
+
+test('SizuMePosts React component formats dates, fetches API, and renders posts', async () => {
+	const {
+		SIZU_ME_POSTS_API_PATH,
+		SizuMePosts,
+		SizuMePostsList,
+		fetchSizuMePosts,
+		formatPostDate,
+	} = await loadSizuMePostsComponent();
+
+	assert.equal(formatPostDate('2026-12-10T16:00:00.000Z'), '2026/12/11');
+	assert.equal(formatPostDate('not-a-date'), null);
+
+	let captured;
+	const controller = new AbortController();
+	const samplePosts = [
+		{
+			url: 'https://sizu.me/kuropen/posts/abc123',
+			title: 'テスト記事',
+			createdAt: '2026-12-10T01:00:00.000Z',
+		},
+		{
+			url: 'https://sizu.me/kuropen/posts/untitled',
+			title: '',
+			createdAt: '2026-12-10T16:00:00.000Z',
+		},
+	];
+	const fetched = await fetchSizuMePosts(controller.signal, async (url, init) => {
+		captured = { url, init };
+		return Response.json({ posts: samplePosts, updatedAt: '2026-12-10T17:00:00.000Z' });
+	});
+	assert.equal(captured.url, SIZU_ME_POSTS_API_PATH);
+	assert.equal(captured.init.method, 'GET');
+	assert.equal(captured.init.headers.Accept, 'application/json');
+	assert.equal(captured.init.signal, controller.signal);
+	assert.deepEqual(fetched, { posts: samplePosts, updatedAt: '2026-12-10T17:00:00.000Z' });
+
+	await assert.rejects(
+		fetchSizuMePosts(undefined, async () => new Response('error', { status: 503 })),
+		/503/,
+	);
+	await assert.rejects(
+		fetchSizuMePosts(undefined, async () => Response.json({ invalid: true })),
+		/Unexpected/,
+	);
+
+	const loadingMarkup = renderToStaticMarkup(React.createElement(SizuMePosts));
+	assert.match(loadingMarkup, /記事を読み込み中\.\.\./);
+
+	assert.equal(renderToStaticMarkup(React.createElement(SizuMePostsList, { posts: [] })), '');
+
+	const listMarkup = renderToStaticMarkup(
+		React.createElement(SizuMePostsList, { posts: samplePosts }),
+	);
+	assert.match(listMarkup, /href="https:\/\/sizu\.me\/kuropen\/posts\/abc123"/);
+	assert.match(listMarkup, /rel="noopener noreferrer"/);
+	assert.match(listMarkup, /テスト記事/);
+	assert.match(listMarkup, /2026\/12\/10/);
+	assert.match(listMarkup, /無題の記事/);
+	assert.match(listMarkup, /2026\/12\/11/);
+	assert.match(listMarkup, /data-icon="open-in-window"/);
 });

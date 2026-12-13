@@ -9,7 +9,8 @@
 	"preview_urls": true,
 	"kv_namespaces": [
 		{ "binding": "SESSION", "id": "061ac954e63544a1b3111c456e463e01" },
-		{ "binding": "INQUIRY_CODES" }
+		{ "binding": "INQUIRY_CODES", "id": "92f5ec44e7424b1bb37adb21f94e66b8" },
+		{ "binding": "SIZU_ME_POSTS", "id": "4ea838bdb5b34827995016785d71fb96" }
 	],
 	"send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["inquiry@kuropen.org"] }],
 	"durable_objects": {

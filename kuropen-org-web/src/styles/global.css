@@ -1,4 +1,4 @@
-@import url(https://fonts.bunny.net/css?family=ibm-plex-sans-jp:400,700);
+@import url(https://fonts.bunny.net/css?family=ibm-plex-sans-jp:400,700&display=swap);
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 

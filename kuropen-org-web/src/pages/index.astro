@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import Author from '../components/concerns/Author.astro';
 import BlogList from '../components/concerns/BlogList.astro';
 import ProjectList from '../components/concerns/ProjectList.astro';
+import { Newyear2027 } from '../components/concerns/Newyear2027';
 
 import RightArrow from '../assets/icons/right.svg';
 ---
@@ -11,6 +12,7 @@ import RightArrow from '../assets/icons/right.svg';
 <Layout title="Home" isHome={true}>
 	<Status client:only />
 	<Author />
+	<Newyear2027 client:only />
 	<BlogList />
 	<ProjectList />
 	<section class="my-8 p-4 border border-gray-500 rounded-xl flex flex-col gap-4">

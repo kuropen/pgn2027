@@ -4,7 +4,7 @@ import RightArrow from '../../assets/icons/right.svg?react';
 export function Newyear2027() {
     const [isShown, setIsShown] = useState(false);
 
-    const isDebug = true as const;
+    const isDebug = false as const;
     useEffect(() => {
         const currentDate = new Date();
         setIsShown(isDebug || currentDate.getFullYear() === 2027);

@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig } from 'astro/config';
 import svgr from "vite-plugin-svgr";
 
 import tailwindcss from '@tailwindcss/vite';
@@ -31,13 +31,7 @@ export default defineConfig({
     ]
   },
 
-  fonts: [
-    {
-      provider: fontProviders.bunny(),
-      name: "IBM Plex Sans JP",
-      cssVariable: "--font-ibm-plex-sans-jp",
-    }
-  ],
+  fonts: [],
 
   redirects: {
     "/ja": {
